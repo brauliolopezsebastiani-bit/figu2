@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maestra Breaks Checklist</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #334155;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --accent: #facc15;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #facc15;
+    --purple: #a855f7;
+    --orange: #f97316;
+    --blue: #3b82f6;
+  }
+  .light {
+    --bg: #f8fafc;
+    --bg2: #ffffff;
+    --bg3: #e2e8f0;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text2: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+  /* NAVBAR */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; align-items: center; gap: 12px; height: 56px; }
+  .logo { font-weight: 900; font-size: 1.2rem; color: var(--accent); letter-spacing: 1px; white-space: nowrap; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { padding: 6px 14px; border-radius: 8px; border: none; background: transparent; color: var(--text2); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+  .nav-tab.active { background: var(--accent); color: #0f172a; }
+  .nav-tab:hover:not(.active) { background: var(--bg3); color: var(--text); }
+  .nav-progress { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .progress-bar-wrap { flex: 1; height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; min-width: 60px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius: 99px; transition: width 0.4s; }
+  .progress-pct { font-size: 0.8rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .theme-btn { margin-left: auto; background: var(--bg3); border: none; color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 1rem; }
+
+  /* MAIN */
+  main { padding-top: 72px; max-width: 1100px; margin: 0 auto; padding-left: 12px; padding-right: 12px; padding-bottom: 40px; }
+
+  /* HERO */
+  .hero { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 20px 0 24px; }
+  .circle-wrap { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+  .circle-wrap svg { transform: rotate(-90deg); }
+  .circle-bg { fill: none; stroke: var(--bg3); stroke-width: 10; }
+  .circle-fg { fill: none; stroke: url(#grad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.6s; }
+  .circle-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .circle-pct { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+  .circle-label { font-size: 0.65rem; color: var(--text2); }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 18px; min-width: 100px; flex: 1; }
+  .stat-val { font-size: 1.6rem; font-weight: 900; }
+  .stat-lbl { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+  .stat-card.green .stat-val { color: var(--green); }
+  .stat-card.red .stat-val { color: var(--red); }
+  .stat-card.yellow .stat-val { color: var(--yellow); }
+  .stat-card.purple .stat-val { color: var(--purple); }
+
+  /* CONTROLS */
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; }
+  .search-wrap input { width: 100%; padding: 8px 12px 8px 36px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 0.85rem; outline: none; }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text2); font-size: 0.9rem; }
+  .filter-btn { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; }
+  .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .filter-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+  .compact-btn { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s; }
+  .compact-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text2); }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+
+  /* DAILY GOAL */
+  .daily-goal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .daily-goal-title { font-weight: 700; font-size: 0.9rem; flex: 1; min-width: 120px; }
+  .goal-btns { display: flex; gap: 6px; }
+  .goal-btn { padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 0.8rem; font-weight: 700; transition: all 0.2s; }
+  .goal-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .goal-progress { flex: 1; min-width: 140px; }
+  .goal-bar-wrap { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .goal-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s; }
+  .goal-text { font-size: 0.75rem; color: var(--text2); }
+
+  /* TEAM CARDS */
+  .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .teams-grid.compact { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .team-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+  .team-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .team-card.complete { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+  .team-header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 10px; }
+  .team-flag { font-size: 1.6rem; }
+  .team-info { flex: 1; }
+  .team-name { font-weight: 700; font-size: 0.9rem; }
+  .team-code { font-size: 0.72rem; color: var(--text2); }
+  .team-badge { font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .team-prog { display: flex; align-items: center; gap: 8px; padding: 0 14px 8px; }
+  .team-prog-bar { flex: 1; height: 4px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+  .team-prog-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+  .team-prog-text { font-size: 0.72rem; color: var(--text2); white-space: nowrap; }
+  .stickers-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 14px 12px; }
+  .compact .stickers-grid { grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 0 10px 10px; }
+  .sticker { aspect-ratio: 1; border-radius: 6px; border: 1.5px solid var(--border); background: var(--bg3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 700; color: var(--text2); transition: all 0.15s; user-select: none; }
+  .sticker:hover { transform: scale(1.1); }
+  .sticker.owned { background: var(--green); border-color: var(--green); color: #fff; }
+  .sticker.dup { background: var(--yellow); border-color: var(--yellow); color: #0f172a; }
+  .team-actions { display: flex; gap: 6px; padding: 0 14px 12px; }
+  .team-action-btn { flex: 1; padding: 5px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 0.72rem; font-weight: 600; transition: all 0.2s; }
+  .team-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* COMPACT CARD */
+  .compact .team-header { padding: 8px 10px 4px; }
+  .compact .team-flag { font-size: 1.2rem; }
+  .compact .team-name { font-size: 0.8rem; }
+  .compact .team-prog { padding: 0 10px 6px; }
+  .compact .team-actions { padding: 0 10px 8px; }
+
+  /* TABS */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* STATS TAB */
+  .stats-section { margin-bottom: 24px; }
+  .stats-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+  .zone-bars { display: flex; flex-direction: column; gap: 10px; }
+  .zone-bar-item { display: flex; align-items: center; gap: 10px; }
+  .zone-name { width: 120px; font-size: 0.82rem; font-weight: 600; flex-shrink: 0; }
+  .zone-bar-wrap { flex: 1; height: 10px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+  .zone-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s; }
+  .zone-pct { width: 40px; text-align: right; font-size: 0.78rem; color: var(--text2); }
+  .completed-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .completed-badge { background: var(--green); color: #fff; padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+
+  /* EXPORT TAB */
+  .export-section { max-width: 600px; }
+  .export-title { font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: var(--accent); }
+  .export-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .export-btn-type { flex: 1; padding: 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg2); color: var(--text2); cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: all 0.2s; }
+  .export-btn-type.active { border-color: var(--accent); color: var(--accent); background: rgba(250,204,21,0.08); }
+  .export-preview { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; max-height: 260px; overflow-y: auto; font-size: 0.8rem; line-height: 1.8; color: var(--text2); white-space: pre-wrap; font-family: monospace; }
+  .export-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .export-action-btn { padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: all 0.2s; }
+  .export-action-btn.dl-txt { background: var(--accent); color: #0f172a; }
+  .export-action-btn.dl-csv { background: var(--green); color: #fff; }
+  .export-action-btn.copy { background: var(--bg3); color: var(--text); }
+  .export-action-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; z-index: 999; opacity: 0; transform: translateY(10px); transition: all 0.3s; pointer-events: none; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* GROUP COLORS */
+  .badge-special { background: rgba(250,204,21,0.2); color: var(--yellow); }
+  .badge-south-america { background: rgba(16,185,129,0.2); color: var(--green); }
+  .badge-europe { background: rgba(59,130,246,0.2); color: var(--blue); }
+  .badge-africa { background: rgba(249,115,22,0.2); color: var(--orange); }
+  .badge-asia { background: rgba(239,68,68,0.2); color: var(--red); }
+  .badge-concacaf { background: rgba(168,85,247,0.2); color: var(--purple); }
+
+  .prog-special { background: var(--yellow); }
+  .prog-south-america { background: var(--green); }
+  .prog-europe { background: var(--blue); }
+  .prog-africa { background: var(--orange); }
+  .prog-asia { background: var(--red); }
+  .prog-concacaf { background: var(--purple); }
+
+  @media (max-width: 600px) {
+    .hero-stats { gap: 6px; }
+    .stat-card { min-width: 70px; padding: 10px 12px; }
+    .stat-val { font-size: 1.3rem; }
+    nav { gap: 6px; }
+    .nav-tab { padding: 5px 9px; font-size: 0.75rem; }
+    .logo { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">MB</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('album')">📋 Álbum</button>
+    <button class="nav-tab" onclick="showTab('stats')">📊 Stats</button>
+    <button class="nav-tab" onclick="showTab('export')">📤 Exportar</button>
+  </div>
+  <div class="nav-progress">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="navProgress" style="width:0%"></div></div>
+    <span class="progress-pct" id="navPct">0%</span>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+</nav>
+
+<main>
+  <!-- ALBUM TAB -->
+  <div class="tab-content active" id="tab-album">
+    <div class="hero">
+      <div class="circle-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#facc15"/>
+              <stop offset="100%" style="stop-color:#10b981"/>
+            </linearGradient>
+          </defs>
+          <circle class="circle-bg" cx="55" cy="55" r="45"/>
+          <circle class="circle-fg" id="circleProgress" cx="55" cy="55" r="45" stroke-dasharray="283" stroke-dashoffset="283"/>
+        </svg>
+        <div class="circle-text">
+          <span class="circle-pct" id="heroPct">0%</span>
+          <span class="circle-label">completado</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card green"><div class="stat-val" id="statOwned">0</div><div class="stat-lbl">✓ Tengo</div></div>
+        <div class="stat-card red"><div class="stat-val" id="statMissing">0</div><div class="stat-lbl">✗ Me faltan</div></div>
+        <div class="stat-card yellow"><div class="stat-val" id="statDup">0</div><div class="stat-lbl">★ Repetidas</div></div>
+        <div class="stat-card purple"><div class="stat-val" id="statComplete">0</div><div class="stat-lbl">🏆 Completas</div></div>
+      </div>
+    </div>
+
+    <div class="daily-goal">
+      <div>
+        <div class="daily-goal-title">🎯 Meta diaria</div>
+        <div class="goal-text" id="goalText">Selecciona una meta</div>
+      </div>
+      <div class="goal-btns">
+        <button class="goal-btn" onclick="setGoal(5)">5</button>
+        <button class="goal-btn" onclick="setGoal(10)">10</button>
+        <button class="goal-btn" onclick="setGoal(15)">15</button>
+        <button class="goal-btn" onclick="setGoal(20)">20</button>
+      </div>
+      <div class="goal-progress">
+        <div class="goal-text" id="goalProgress">—</div>
+        <div class="goal-bar-wrap"><div class="goal-bar-fill" id="goalBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--bg3);border:1.5px solid var(--border)"></div> Sin pegar</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> La tengo ✓</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div> Repetida ★</div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar equipo... (Ctrl+K)" oninput="renderTeams()">
+      </div>
+      <button class="filter-btn active" onclick="setFilter('all',this)">Todas</button>
+      <button class="filter-btn" onclick="setFilter('incomplete',this)">Incompletas</button>
+      <button class="filter-btn" onclick="setFilter('complete',this)">Completas</button>
+      <button class="filter-btn" onclick="setFilter('has-dup',this)">Con repetidas</button>
+      <button class="compact-btn" id="compactBtn" onclick="toggleCompact()">⊞ Compacto</button>
+    </div>
+
+    <div class="controls" style="margin-top:-4px">
+      <button class="filter-btn active" onclick="setZone('all',this)" id="zone-all">🌍 Todas</button>
+      <button class="filter-btn" onclick="setZone('Special',this)">⭐ Special</button>
+      <button class="filter-btn" onclick="setZone('South America',this)">🌎 S. América</button>
+      <button class="filter-btn" onclick="setZone('Europe',this)">🌍 Europa</button>
+      <button class="filter-btn" onclick="setZone('Africa',this)">🌍 África</button>
+      <button class="filter-btn" onclick="setZone('Asia',this)">🌏 Asia</button>
+      <button class="filter-btn" onclick="setZone('CONCACAF',this)">🌎 CONCACAF</button>
+    </div>
+
+    <div class="teams-grid" id="teamsGrid"></div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div class="tab-content" id="tab-stats">
+    <div class="stats-section">
+      <div class="stats-title">📊 Progreso por zona</div>
+      <div class="zone-bars" id="zoneBars"></div>
+    </div>
+    <div class="stats-section">
+      <div class="stats-title">🏆 Selecciones completadas</div>
+      <div class="completed-list" id="completedList"></div>
+    </div>
+  </div>
+
+  <!-- EXPORT TAB -->
+  <div class="tab-content" id="tab-export">
+    <div class="export-section">
+      <div class="export-title">📤 Exportar lista</div>
+      <div class="export-toggle">
+        <button class="export-btn-type active" id="expMissBtn" onclick="setExportType('missing')">✗ Me Faltan</button>
+        <button class="export-btn-type" id="expDupBtn" onclick="setExportType('dup')">★ Repetidas</button>
+      </div>
+      <div class="export-preview" id="exportPreview">Cargando...</div>
+      <div class="export-actions">
+        <button class="export-action-btn dl-txt" onclick="downloadTXT()">⬇ Descargar TXT</button>
+        <button class="export-action-btn dl-csv" onclick="downloadCSV()">⬇ Descargar CSV</button>
+        <button class="export-action-btn copy" onclick="copyClipboard()">📋 Copiar</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const TEAMS = [
+  {code:'FWC',name:'FIFA World Cup',flag:'🏆',group:'Special',count:20},
+  {code:'MEX',name:'Mexico',flag:'🇲🇽',group:'CONCACAF',count:20},
+  {code:'RSA',name:'South Africa',flag:'🇿🇦',group:'Africa',count:20},
+  {code:'KOR',name:'South Korea',flag:'🇰🇷',group:'Asia',count:20},
+  {code:'CZE',name:'Czech Republic',flag:'🇨🇿',group:'Europe',count:20},
+  {code:'CAN',name:'Canada',flag:'🇨🇦',group:'CONCACAF',count:20},
+  {code:'BIH',name:'Bosnia & Herz.',flag:'🇧🇦',group:'Europe',count:20},
+  {code:'QAT',name:'Qatar',flag:'🇶🇦',group:'Asia',count:20},
+  {code:'SUI',name:'Switzerland',flag:'🇨🇭',group:'Europe',count:20},
+  {code:'BRA',name:'Brazil',flag:'🇧🇷',group:'South America',count:20},
+  {code:'MAR',name:'Morocco',flag:'🇲🇦',group:'Africa',count:20},
+  {code:'HAI',name:'Haiti',flag:'🇭🇹',group:'CONCACAF',count:20},
+  {code:'SCO',name:'Scotland',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',group:'Europe',count:20},
+  {code:'USA',name:'United States',flag:'🇺🇸',group:'CONCACAF',count:20},
+  {code:'PAR',name:'Paraguay',flag:'🇵🇾',group:'South America',count:20},
+  {code:'AUS',name:'Australia',flag:'🇦🇺',group:'Asia',count:20},
+  {code:'TUR',name:'Turkey',flag:'🇹🇷',group:'Europe',count:20},
+  {code:'GER',name:'Germany',flag:'🇩🇪',group:'Europe',count:20},
+  {code:'CUW',name:'Curacao',flag:'🇨🇼',group:'CONCACAF',count:20},
+  {code:'CIV',name:'Ivory Coast',flag:'🇨🇮',group:'Africa',count:20},
+  {code:'ECU',name:'Ecuador',flag:'🇪🇨',group:'South America',count:20},
+  {code:'NED',name:'Netherlands',flag:'🇳🇱',group:'Europe',count:20},
+  {code:'JPN',name:'Japan',flag:'🇯🇵',group:'Asia',count:20},
+  {code:'SWE',name:'Sweden',flag:'🇸🇪',group:'Europe',count:20},
+  {code:'TUN',name:'Tunisia',flag:'🇹🇳',group:'Africa',count:20},
+  {code:'BEL',name:'Belgium',flag:'🇧🇪',group:'Europe',count:20},
+  {code:'EGY',name:'Egypt',flag:'🇪🇬',group:'Africa',count:20},
+  {code:'IRN',name:'Iran',flag:'🇮🇷',group:'Asia',count:20},
+  {code:'NZL',name:'New Zealand',flag:'🇳🇿',group:'Asia',count:20},
+  {code:'ESP',name:'Spain',flag:'🇪🇸',group:'Europe',count:20},
+  {code:'CPV',name:'Cape Verde',flag:'🇨🇻',group:'Africa',count:20},
+  {code:'KSA',name:'Saudi Arabia',flag:'🇸🇦',group:'Asia',count:20},
+  {code:'URU',name:'Uruguay',flag:'🇺🇾',group:'South America',count:20},
+  {code:'FRA',name:'France',flag:'🇫🇷',group:'Europe',count:20},
+  {code:'SEN',name:'Senegal',flag:'🇸🇳',group:'Africa',count:20},
+  {code:'IRQ',name:'Iraq',flag:'🇮🇶',group:'Asia',count:20},
+  {code:'NOR',name:'Norway',flag:'🇳🇴',group:'Europe',count:20},
+  {code:'ARG',name:'Argentina',flag:'🇦🇷',group:'South America',count:20},
+  {code:'ALG',name:'Algeria',flag:'🇩🇿',group:'Africa',count:20},
+  {code:'AUT',name:'Austria',flag:'🇦🇹',group:'Europe',count:20},
+  {code:'JOR',name:'Jordan',flag:'🇯🇴',group:'Asia',count:20},
+  {code:'POR',name:'Portugal',flag:'🇵🇹',group:'Europe',count:20},
+  {code:'COD',name:'DR Congo',flag:'🇨🇩',group:'Africa',count:20},
+  {code:'UZB',name:'Uzbekistan',flag:'🇺🇿',group:'Asia',count:20},
+  {code:'COL',name:'Colombia',flag:'🇨🇴',group:'South America',count:20},
+  {code:'ENG',name:'England',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',group:'Europe',count:20},
+  {code:'CRO',name:'Croatia',flag:'🇭🇷',group:'Europe',count:20},
+  {code:'GHA',name:'Ghana',flag:'🇬🇭',group:'Africa',count:20},
+  {code:'PAN',name:'Panama',flag:'🇵🇦',group:'CONCACAF',count:20},
+  {code:'COKE',name:'Coca-Cola',flag:'🥤',group:'Special',count:12},
+];
+
+const TOTAL = TEAMS.reduce((a,t)=>a+t.count,0);
+let state = {};
+let filter = 'all';
+let zone = 'all';
+let compact = false;
+let exportType = 'missing';
+let dailyGoal = 0;
+let dailyStart = 0;
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('mb_checklist_v2');
+    if (s) state = JSON.parse(s);
+    const g = localStorage.getItem('mb_goal');
+    if (g) { dailyGoal = parseInt(g); highlightGoalBtn(); }
+    const ds = localStorage.getItem('mb_daily_start');
+    if (ds) dailyStart = parseInt(ds);
+    const theme = localStorage.getItem('mb_theme');
+    if (theme === 'light') { document.body.classList.add('light'); document.getElementById('themeBtn').textContent = '☀️'; }
+  } catch(e) {}
+  TEAMS.forEach(t => {
+    if (!state[t.code]) state[t.code] = Array(t.count).fill(0);
+  });
+}
+
+function saveState() {
+  localStorage.setItem('mb_checklist_v2', JSON.stringify(state));
+}
+
+function cycleSticker(code, idx) {
+  state[code][idx] = state[code][idx] === 0 ? 1 : 0;
+  saveState();
+  updateStats();
+  renderTeams();
+  updateGoal();
+}
+
+function getTeamStats(t) {
+  const s = state[t.code] || [];
+  const owned = s.filter(x=>x===1).length;
+  const dup = s.filter(x=>x===2).length;
+  return { owned, dup, total: t.count, complete: owned === t.count };
+}
+
+function updateStats() {
+  let owned=0, dup=0, complete=0;
+  TEAMS.forEach(t => {
+    const ts = getTeamStats(t);
+    owned += ts.owned;
+    dup += ts.dup;
+    if (ts.complete) complete++;
+  });
+  const missing = TOTAL - owned;
+  const pct = Math.round(owned/TOTAL*100);
+  document.getElementById('statOwned').textContent = owned;
+  document.getElementById('statMissing').textContent = missing;
+  document.getElementById('statDup').textContent = dup;
+  document.getElementById('statComplete').textContent = complete;
+  document.getElementById('heroPct').textContent = pct+'%';
+  document.getElementById('navPct').textContent = pct+'%';
+  document.getElementById('navProgress').style.width = pct+'%';
+  const circ = document.getElementById('circleProgress');
+  circ.style.strokeDashoffset = 283 - (283 * pct / 100);
+  updateStatsTab(owned, dup, complete);
+  updateExportPreview();
+}
+
+function updateStatsTab(owned, dup, complete) {
+  const zones = ['Special','South America','Europe','Africa','Asia','CONCACAF'];
+  const zoneColors = {
+    'Special':'var(--yellow)','South America':'var(--green)','Europe':'var(--blue)',
+    'Africa':'var(--orange)','Asia':'var(--red)','CONCACAF':'var(--purple)'
+  };
+  let barsHtml = '';
+  zones.forEach(z => {
+    const zTeams = TEAMS.filter(t=>t.group===z);
+    const zTotal = zTeams.reduce((a,t)=>a+t.count,0);
+    const zOwned = zTeams.reduce((a,t)=>a+(state[t.code]||[]).filter(x=>x===1).length,0);
+    const zPct = zTotal ? Math.round(zOwned/zTotal*100) : 0;
+    barsHtml += `<div class="zone-bar-item">
+      <div class="zone-name">${z}</div>
+      <div class="zone-bar-wrap"><div class="zone-bar-fill" style="width:${zPct}%;background:${zColors(z)}"></div></div>
+      <div class="zone-pct">${zPct}%</div>
+    </div>`;
+  });
+  document.getElementById('zoneBars').innerHTML = barsHtml;
+
+  const completed = TEAMS.filter(t=>getTeamStats(t).complete);
+  document.getElementById('completedList').innerHTML = completed.length
+    ? completed.map(t=>`<div class="completed-badge">${t.flag} ${t.code}</div>`).join('')
+    : '<span style="color:var(--text2);font-size:0.85rem">Aún no hay selecciones completas</span>';
+}
+
+function zColors(z) {
+  const m = {'Special':'#facc15','South America':'#10b981','Europe':'#3b82f6','Africa':'#f97316','Asia':'#ef4444','CONCACAF':'#a855f7'};
+  return m[z]||'#94a3b8';
+}
+
+function badgeClass(g) {
+  return 'badge-'+g.toLowerCase().replace(/ /g,'-');
+}
+function progClass(g) {
+  return 'prog-'+g.toLowerCase().replace(/ /g,'-');
+}
+
+function renderTeams() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let teams = TEAMS.filter(t => {
+    if (search && !t.name.toLowerCase().includes(search) && !t.code.toLowerCase().includes(search)) return false;
+    if (zone !== 'all' && t.group !== zone) return false;
+    const ts = getTeamStats(t);
+    if (filter === 'incomplete' && ts.complete) return false;
+    if (filter === 'complete' && !ts.complete) return false;
+    if (filter === 'has-dup' && ts.dup === 0) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('teamsGrid');
+  grid.className = 'teams-grid' + (compact ? ' compact' : '');
+
+  const prevComplete = {};
+  TEAMS.forEach(t => prevComplete[t.code] = getTeamStats(t).complete);
+
+  grid.innerHTML = teams.map(t => {
+    const ts = getTeamStats(t);
+    const pct = Math.round(ts.owned/ts.total*100);
+    const stickerCodes = t.code === 'COKE'
+      ? Array.from({length:t.count},(_,i)=>'CC'+(i+1))
+      : Array.from({length:t.count},(_,i)=>t.code+(i+1));
+    const stickersHtml = stickerCodes.map((sc,i) => {
+      const s = (state[t.code]||[])[i]||0;
+      const cls = s===1?'owned':'';
+      const lbl = sc.replace(t.code,'');
+      return `<div class="sticker ${cls}" onclick="cycleSticker('${t.code}',${i})" title="${sc}">${lbl}</div>`;
+    }).join('');
+    return `<div class="team-card ${ts.complete?'complete':''}" id="card-${t.code}">
+      <div class="team-header">
+        <div class="team-flag">${t.flag}</div>
+        <div class="team-info">
+          <div class="team-name">${t.name}</div>
+          <div class="team-code">${t.code} · ${ts.owned}/${ts.total}</div>
+        </div>
+        <div class="team-badge ${badgeClass(t.group)}">${t.group}</div>
+      </div>
+      <div class="team-prog">
+        <div class="team-prog-bar"><div class="team-prog-fill ${progClass(t.group)}" style="width:${pct}%"></div></div>
+        <div class="team-prog-text">${pct}%</div>
+      </div>
+      <div class="stickers-grid">${stickersHtml}</div>
+      <div class="team-actions">
+        <button class="team-action-btn" onclick="markAll('${t.code}')">✓ Marcar todas</button>
+        <button class="team-action-btn" onclick="clearTeam('${t.code}')">✗ Limpiar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markAll(code) {
+  const t = TEAMS.find(x=>x.code===code);
+  const wasComplete = getTeamStats(t).complete;
+  state[code] = Array(t.count).fill(1);
+  saveState();
+  updateStats();
+  renderTeams();
+  updateGoal();
+  if (!wasComplete) triggerConfetti();
+  showToast('✓ Todas las figuritas de '+t.name+' marcadas');
+}
+
+function clearTeam(code) {
+  const t = TEAMS.find(x=>x.code===code);
+  state[code] = Array(t.count).fill(0);
+  saveState();
+  updateStats();
+  renderTeams();
+  showToast('✗ '+t.name+' limpiada');
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.controls .filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTeams();
+}
+
+function setZone(z, btn) {
+  zone = z;
+  document.querySelectorAll('#zone-all').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.controls .filter-btn').forEach(b=>{
+    if(b.id==='zone-all'||b.getAttribute('onclick')===`setZone('${z}',this)`) b.classList.remove('active');
+  });
+  if(btn) btn.classList.add('active');
+  renderTeams();
+}
+
+function toggleCompact() {
+  compact = !compact;
+  document.getElementById('compactBtn').classList.toggle('active', compact);
+  renderTeams();
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'export') updateExportPreview();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  localStorage.setItem('mb_theme', isLight ? 'light' : 'dark');
+}
+
+function setGoal(g) {
+  dailyGoal = g;
+  dailyStart = TEAMS.reduce((a,t)=>(state[t.code]||[]).filter(x=>x===1).length+a,0);
+  localStorage.setItem('mb_goal', g);
+  localStorage.setItem('mb_daily_start', dailyStart);
+  highlightGoalBtn();
+  updateGoal();
+  showToast('🎯 Meta diaria: '+g+' figuritas');
+}
+
+function highlightGoalBtn() {
+  document.querySelectorAll('.goal-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.textContent) === dailyGoal);
+  });
+}
+
+function updateGoal() {
+  if (!dailyGoal) return;
+  const current = TEAMS.reduce((a,t)=>(state[t.code]||[]).filter(x=>x===1).length+a,0);
+  const progress = Math.max(0, current - dailyStart);
+  const pct = Math.min(100, Math.round(progress/dailyGoal*100));
+  document.getElementById('goalText').textContent = `${progress}/${dailyGoal} hoy`;
+  document.getElementById('goalProgress').textContent = `${progress}/${dailyGoal}`;
+  document.getElementById('goalBar').style.width = pct+'%';
+  if (pct >= 100) showToast('🎉 ¡Meta diaria alcanzada!');
+}
+
+function setExportType(type) {
+  exportType = type;
+  document.getElementById('expMissBtn').classList.toggle('active', type==='missing');
+  document.getElementById('expDupBtn').classList.toggle('active', type==='dup');
+  updateExportPreview();
+}
+
+function getExportLines() {
+  const lines = [];
+  TEAMS.forEach(t => {
+    const s = state[t.code]||[];
+    const stickerCodes = t.code === 'COKE'
+      ? Array.from({length:t.count},(_,i)=>'CC'+(i+1))
+      : Array.from({length:t.count},(_,i)=>t.code+(i+1));
+    const filtered = stickerCodes.filter((_,i) => exportType==='missing' ? s[i]===0 : s[i]===2);
+    if (filtered.length) lines.push(`${t.flag} ${t.name}: ${filtered.join(', ')}`);
+  });
+  return lines;
+}
+
+function updateExportPreview() {
+  const lines = getExportLines();
+  const total = lines.reduce((a,l)=>a+l.split(':')[1].split(',').length,0);
+  const header = exportType==='missing'
+    ? `📋 ME FALTAN (${total} figuritas)\n${'─'.repeat(40)}\n`
+    : `★ REPETIDAS (${total} figuritas)\n${'─'.repeat(40)}\n`;
+  document.getElementById('exportPreview').textContent = lines.length
+    ? header + lines.join('\n')
+    : 'No hay figuritas en esta categoría.';
+}
+
+function downloadTXT() {
+  const lines = getExportLines();
+  const total = lines.reduce((a,l)=>a+(l.split(':')[1]||'').split(',').filter(x=>x.trim()).length,0);
+  const header = exportType==='missing' ? `ME FALTAN (${total})\n` : `REPETIDAS (${total})\n`;
+  const blob = new Blob([header+'─'.repeat(40)+'\n'+lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `MB_${exportType==='missing'?'me_faltan':'repetidas'}.txt`; a.click();
+  showToast('⬇ TXT descargado');
+}
+
+function downloadCSV() {
+  let csv = 'Equipo,Código,Figurita\n';
+  TEAMS.forEach(t => {
+    const s = state[t.code]||[];
+    const stickerCodes = t.code === 'COKE'
+      ? Array.from({length:t.count},(_,i)=>'CC'+(i+1))
+      : Array.from({length:t.count},(_,i)=>t.code+(i+1));
+    stickerCodes.forEach((sc,i) => {
+      if (exportType==='missing' ? s[i]===0 : s[i]===2)
+        csv += `"${t.name}","${t.code}","${sc}"\n`;
+    });
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `MB_${exportType==='missing'?'me_faltan':'repetidas'}.csv`; a.click();
+  showToast('⬇ CSV descargado');
+}
+
+function copyClipboard() {
+  const lines = getExportLines();
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>showToast('📋 Copiado al portapapeles'));
+}
+
+function triggerConfetti() {
+  if (typeof confetti !== 'undefined') {
+    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#facc15','#10b981','#3b82f6','#f97316'] });
+  }
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'k') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+  if (e.ctrlKey && e.key === 's') { e.preventDefault(); showTab('export'); document.querySelectorAll('.nav-tab')[2].classList.add('active'); document.querySelectorAll('.nav-tab')[0].classList.remove('active'); document.querySelectorAll('.nav-tab')[1].classList.remove('active'); }
+});
+
+loadState();
+updateStats();
+renderTeams();
+updateGoal();
+</script>
+</body>
+</html>
